@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AyurSutra — Ayurvedic Home Remedy Assistant</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #10b981;
+      --secondary: #34d399;
+      --accent: #d97706;
+      --bg-main: #f0fdf4;
+      --bg-card: #ffffff;
+      --bg-elevated: #dcfce7;
+      --bg-sidebar: #ecfdf5;
+      --text-primary: #064e3b;
+      --text-secondary: #059669;
+      --text-muted: #6b7280;
+      --border: #d1fae5;
+      --shadow: rgba(5, 150, 105, 0.1);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1400px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px var(--shadow);
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+      animation: shimmer 10s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      background: white;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .header-content h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 4px;
+    }
+
+    .header-content p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .language-selector {
+      position: relative;
+      z-index: 1;
+    }
+
+    .lang-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    .lang-dropdown {
+      position: absolute;
+      top: 110%;
+      right: 0;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 8px;
+      min-width: 220px;
+      display: none;
+      z-index: 100;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .lang-dropdown.show { display: block; }
+
+    .lang-option {
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-primary);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-option:hover {
+      background: var(--bg-elevated);
+    }
+
+    .lang-option.active {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Main Layout */
+    .main-content {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 0;
+      height: 650px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .sidebar-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .remedy-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .remedy-card {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .remedy-card:hover {
+      border-color: var(--primary);
+      transform: translateX(6px);
+      box-shadow: 0 6px 20px var(--shadow);
+    }
+
+    .remedy-card-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .remedy-icon {
+      font-size: 20px;
+    }
+
+    .remedy-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .quick-stats {
+      padding: 16px 20px;
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 12px;
+      background: white;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Chat Area */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bg-main);
+      overflow: hidden;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 80%;
+      animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+    }
+
+    .message.bot .message-avatar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    }
+
+    .message.user .message-avatar {
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    }
+
+    .message-content {
+      background: white;
+      border: 2px solid var(--border);
+      padding: 16px 18px;
+      border-radius: 18px;
+      line-height: 1.6;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .message.user .message-content {
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+      border: none;
+      color: white;
+    }
+
+    .message-header {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message.user .message-header {
+      color: rgba(255,255,255,0.95);
+    }
+
+    .remedy-item {
+      margin: 10px 0;
+      padding-left: 24px;
+      position: relative;
+      font-size: 14px;
+    }
+
+    .remedy-item::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--success);
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .caution-box {
+      background: #fef2f2;
+      border: 2px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .caution-title {
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .message.user .message-meta {
+      color: rgba(255,255,255,0.8);
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 5px;
+      padding: 8px 0;
+    }
+
+    .typing-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-12px); opacity: 1; }
+    }
+
+    /* Input Area */
+    .input-area {
+      padding: 20px 24px;
+      background: white;
+      border-top: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-field {
+      flex: 1;
+      background: var(--bg-main);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: none;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-elevated);
+      border-color: var(--primary);
+    }
+
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .suggestion-chip {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .suggestion-chip:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s;
+      padding: 20px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 500px;
+      padding: 32px;
+      animation: scaleIn 0.3s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .modal-icon {
+      font-size: 36px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .rating-container {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 28px 0;
+    }
+
+    .star {
+      font-size: 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+      opacity: 0.3;
+      color: var(--accent);
+    }
+
+    .star:hover,
+    .star.active {
+      opacity: 1;
+      transform: scale(1.3);
+    }
+
+    .feedback-textarea {
+      width: 100%;
+      background: var(--bg-main);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 100px;
+      margin: 16px 0;
+    }
+
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .modal-actions .btn { flex: 1; justify-content: center; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--success);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      animation: slideInRight 0.3s ease-out;
+      z-index: 1001;
+      font-weight: 500;
+    }
+
+    .toast.show { display: flex; }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-elevated);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main-content {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 0;
+      }
+
+      .app-container {
+        border-radius: 0;
+        max-width: 100%;
+        height: 100vh;
+      }
+
+      .header {
+        padding: 16px 20px;
+      }
+
+      .logo {
+        width: 48px;
+        height: 48px;
+        font-size: 26px;
+      }
+
+      .header-content h1 {
+        font-size: 18px;
+      }
+
+      .header-content p {
+        font-size: 11px;
+      }
+
+      .lang-btn {
+        padding: 8px 14px;
+        font-size: 12px;
+      }
+
+      .main-content {
+        grid-template-columns: 1fr;
+        height: calc(100vh - 100px);
+      }
+
+      .sidebar {
+        height: 200px;
+        border-right: none;
+        border-bottom: 2px solid var(--border);
+      }
+
+      .chat-container {
+        height: calc(100% - 200px);
+      }
+
+      .message {
+        max-width: 90%;
+      }
+
+      .modal {
+        padding: 24px;
+      }
+
+      .star {
+        font-size: 32px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .language-selector {
+        width: 100%;
+      }
+
+      .lang-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .suggestions {
+        justify-content: center;
+      }
+
+      .input-wrapper {
+        flex-wrap: wrap;
+      }
+
+      .btn-secondary {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">🌿</div>
+        <div class="header-content">
+          <h1 id="headerTitle">AyurSutra — Home Remedy Assistant</h1>
+          <p id="headerSubtitle">Natural Ayurvedic Remedies • Safe & Trusted</p>
+        </div>
+      </div>
+      <div class="language-selector">
+        <button class="lang-btn" id="langBtn">
+          <span>🌐</span>
+          <span id="currentLang">English</span>
+          <span>▼</span>
+        </button>
+        <div class="lang-dropdown" id="langDropdown"></div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title" id="sidebarTitle">Quick Remedies</div>
+          <div class="sidebar-desc" id="sidebarDesc">Click to explore common ailments</div>
+        </div>
+        <div class="remedy-list" id="remedyList"></div>
+        <div class="quick-stats">
+          <div class="stat-box">
+            <div class="stat-value" id="totalRemedies">0</div>
+            <div class="stat-label" id="statLabel1">Total Remedies</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="queryCount">0</div>
+            <div class="stat-label" id="statLabel2">Queries Today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="chat-container">
+        <div class="messages-area" id="messagesArea"></div>
+        <div class="input-area">
+          <div class="suggestions" id="suggestions"></div>
+          <div class="input-wrapper">
+            <input 
+              type="text" 
+              class="input-field" 
+              id="userInput" 
+              placeholder="Describe your symptom..."
+              autocomplete="off"
+            />
+            <button class="btn btn-secondary" id="randomBtn">
+              <span>🎲</span>
+              <span id="randomBtnText">Random</span>
+            </button>
+            <button class="btn btn-primary" id="sendBtn">
+              <span>📤</span>
+              <span id="sendBtnText">Ask</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-icon">⭐</div>
+        <div>
+          <div class="modal-title" id="feedbackTitle">How was the remedy?</div>
+          <div class="modal-subtitle" id="feedbackSubtitle">Your feedback helps us improve</div>
+        </div>
+      </div>
+      
+      <div class="rating-container" id="ratingStars">
+        <span class="star" data-rating="1">☆</span>
+        <span class="star" data-rating="2">☆</span>
+        <span class="star" data-rating="3">☆</span>
+        <span class="star" data-rating="4">☆</span>
+        <span class="star" data-rating="5">☆</span>
+      </div>
+
+      <textarea 
+        class="feedback-textarea" 
+        id="feedbackText" 
+        placeholder="Share your experience with this remedy (optional)..."
+      ></textarea>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelFeedback">
+          <span id="skipText">Skip</span>
+        </button>
+        <button class="btn btn-primary" id="submitFeedback">
+          <span>✓</span>
+          <span id="submitText">Submit Feedback</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span>✓</span>
+    <span id="toastMessage">Success!</span>
+  </div>
+
+  <script>
+    // Language Database with Google Translate support
+    const LANGUAGES = [
+      { code: 'en', name: 'English', flag: '🇬🇧', native: 'English' },
+      { code: 'hi', name: 'Hindi', flag: '🇮🇳', native: 'हिंदी' },
+      { code: 'bn', name: 'Bengali', flag: '🇮🇳', native: 'বাংলা' },
+      { code: 'te', name: 'Telugu', flag: '🇮🇳', native: 'తెలుగు' },
+      { code: 'mr', name: 'Marathi', flag: '🇮🇳', native: 'मराठी' },
+      { code: 'ta', name: 'Tamil', flag: '🇮🇳', native: 'தமிழ்' },
+      { code: 'gu', name: 'Gujarati', flag: '🇮🇳', native: 'ગુજરાતી' },
+      { code: 'kn', name: 'Kannada', flag: '🇮🇳', native: 'ಕನ್ನಡ' },
+      { code: 'ml', name: 'Malayalam', flag: '🇮🇳', native: 'മലയാളം' },
+      { code: 'pa', name: 'Punjabi', flag: '🇮🇳', native: 'ਪੰਜਾਬੀ' },
+      { code: 'or', name: 'Odia', flag: '🇮🇳', native: 'ଓଡ଼ିଆ' },
+      { code: 'as', name: 'Assamese', flag: '🇮🇳', native: 'অসমীয়া' }
+    ];
+
+    // Greeting templates
+    const GREETINGS = {
+      en: {
+        greeting: 'Namaste',
+        welcome: 'Welcome to AyurSutra Home Remedy Assistant.',
+        howAreYou: 'How is your health?',
+        helpText: 'I\'m here to help you discover natural Ayurvedic remedies for common ailments.',
+        instruction: 'Simply describe your symptom (like "back pain" or "cough") or click on a quick remedy from the sidebar.',
+        disclaimer: 'Remember: These are general home remedies. For serious conditions, always consult a qualified healthcare professional.'
+      }
+    };
+
+    // Enhanced Remedies Database
+    const REMEDIES = [
+      {
+        problem: 'Back Pain',
+        icon: '🔙',
+        keywords: ['back pain', 'lower back', 'backache', 'lumbar', 'spine pain'],
+        remedies: [
+          'Apply warm sesame oil and gently massage the lower back for 10-15 minutes before bedtime',
+          'Drink warm turmeric milk (½ tsp turmeric + pinch of black pepper in warm milk) at night',
+          'Practice gentle yoga stretches like Cat-Cow pose for 5 minutes, twice daily',
+          'Apply warm compress using ginger paste mixed with sesame oil for 20 minutes'
+        ],
+        cautions: 'Avoid heavy lifting or sudden twisting movements. If you experience numbness, tingling in legs, fever, or severe sharp pain, consult a doctor immediately.',
+        dosha: 'Vata'
+      },
+      {
+        problem: 'Cough & Cold',
+        icon: '🤧',
+        keywords: ['cough', 'cold', 'sore throat', 'phlegm', 'throat pain', 'mucus'],
+        remedies: [
+          'Gargle with warm salt water (½ tsp salt in warm water) 2-3 times daily',
+          'Sip warm ginger-honey tea (fresh ginger slices boiled, strained, with 1 tsp honey)',
+          'Steam inhalation with eucalyptus oil (2-3 drops) for 10 minutes',
+          'Chew a mixture of black pepper, ginger, and honey for throat relief'
+        ],
+        cautions: 'If cough persists for more than 7 days, or you have high fever (>101°F), difficulty breathing, or chest pain, seek medical attention.',
+        dosha: 'Kapha'
+      },
+      {
+        problem: 'Acidity & Heartburn',
+        icon: '🔥',
+        keywords: ['acidity', 'heartburn', 'acid reflux', 'gastric', 'stomach burn'],
+        remedies: [
+          'Drink 1 tablespoon of aloe vera juice 20 minutes before meals',
+          'Chew roasted cumin seeds with a small piece of jaggery after meals',
+          'Have cold milk with a pinch of cardamom powder for instant relief',
+          'Avoid spicy, fried foods and eat small, frequent meals throughout the day'
+        ],
+        cautions: 'If you experience severe chest pain, difficulty swallowing, vomiting blood, or black stools, seek emergency medical care immediately.',
+        dosha: 'Pitta'
+      },
+      {
+        problem: 'Constipation',
+        icon: '💢',
+        keywords: ['constipation', 'hard stool', 'irregular bowels', 'bloating'],
+        remedies: [
+          'Drink warm water with lemon juice first thing in the morning on empty stomach',
+          'Take 1 tablespoon of flaxseeds soaked overnight in water before breakfast',
+          'Triphala churna (½-1 tsp) at night with warm water after consulting your practitioner',
+          'Increase fiber intake and take a 15-minute walk after each meal'
+        ],
+        cautions: 'If constipation is sudden and severe, accompanied by abdominal swelling, intense pain, or blood in stool, consult a doctor.',
+        dosha: 'Vata'
+      },
+      {
+        problem: 'Headache',
+        icon: '🤕',
+        keywords: ['headache', 'migraine', 'head pain', 'tension headache'],
+        remedies: [
+          'Apply sandalwood paste or cool compress on forehead and temples',
+          'Drink warm mint or ginger tea slowly while practicing deep breathing',
+          'Gently massage temples with sesame oil in circular motions',
+          'Rest in a dark, quiet room and avoid bright screens for 30 minutes'
+        ],
+        cautions: 'If headache is sudden, severe, with visual disturbances, confusion, or neck stiffness, seek immediate medical help.',
+        dosha: 'Pitta/Vata'
+      },
+      {
+        problem: 'Insomnia',
+        icon: '😴',
+        keywords: ['sleep', 'insomnia', 'cannot sleep', 'sleep difficulty'],
+        remedies: [
+          'Drink warm milk with a pinch of nutmeg powder 30-45 minutes before bed',
+          'Perform Abhyanga: light self-massage with warm sesame oil before evening bath',
+          'Practice calming breathing exercises for 5-10 minutes before sleep',
+          'Avoid screens 1 hour before bedtime and keep bedroom cool and dark'
+        ],
+        cautions: 'If sleep issues persist for more than 3 weeks and significantly affect daily functioning, consult a sleep specialist.',
+        dosha: 'Vata'
+      },
+      {
+        problem: 'Dry Skin',
+        icon: '🧴',
+        keywords: ['dry skin', 'itchy skin', 'skin dryness', 'rough skin'],
+        remedies: [
+          'Apply coconut or sesame oil immediately after bath while skin is slightly damp',
+          'Use mild, natural soaps and avoid very hot water baths',
+          'Include 1 teaspoon of ghee in your daily diet for internal nourishment',
+          'Apply aloe vera gel mixed with vitamin E oil before bedtime'
+        ],
+        cautions: 'If you develop severe rash, blistering, swelling, or signs of infection, stop home remedies and see a dermatologist.',
+        dosha: 'Vata'
+      },
+      {
+        problem: 'Hair Fall',
+        icon: '💇',
+        keywords: ['hair fall', 'hair loss', 'balding', 'thinning hair'],
+        remedies: [
+          'Massage scalp with warm bhringraj or coconut oil for 10 minutes before washing',
+          'Rinse hair with fenugreek water (seeds soaked overnight, strained) once weekly',
+          'Apply aloe vera gel directly to scalp and leave for 30 minutes before washing',
+          'Ensure balanced diet with adequate protein, iron, and zinc-rich foods'
+        ],
+        cautions: 'If you experience sudden patchy hair loss, scarring, or bald spots with inflammation, consult a dermatologist immediately.',
+        dosha: 'Pitta'
+      },
+      {
+        problem: 'Anxiety',
+        icon: '😰',
+        keywords: ['anxiety', 'stress', 'tension', 'worry', 'nervous'],
+        remedies: [
+          'Practice Pranayama breathing exercises for 10 minutes twice daily',
+          'Drink warm ashwagandha tea (consult practitioner for dosage)',
+          'Meditate for 15 minutes daily in a quiet, comfortable space',
+          'Massage feet with sesame oil before bed for grounding effect'
+        ],
+        cautions: 'If anxiety is severe, persistent, includes panic attacks, or affects daily life, seek professional mental health support.',
+        dosha: 'Vata'
+      },
+      {
+        problem: 'Joint Pain',
+        icon: '🦴',
+        keywords: ['joint pain', 'arthritis', 'knee pain', 'stiff joints'],
+        remedies: [
+          'Apply warm sesame oil mixed with ginger paste to affected joints',
+          'Drink turmeric milk daily (½ tsp turmeric + pinch black pepper)',
+          'Gentle stretching exercises and yoga for 15 minutes daily',
+          'Soak in warm water bath with Epsom salt for 20 minutes'
+        ],
+        cautions: 'If joints are severely swollen, red, hot to touch, or if you have fever with joint pain, consult a doctor.',
+        dosha: 'Vata'
+      }
+    ];
+
+    // State
+    let currentLanguage = 'en';
+    let selectedRating = 0;
+    let currentFeedbackContext = null;
+
+    // DOM Elements
+    const langBtn = document.getElementById('langBtn');
+    const langDropdown = document.getElementById('langDropdown');
+    const currentLangEl = document.getElementById('currentLang');
+    const messagesArea = document.getElementById('messagesArea');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const suggestions = document.getElementById('suggestions');
+    const feedbackModal = document.getElementById('feedbackModal');
+    const ratingStars = document.getElementById('ratingStars');
+    const feedbackText = document.getElementById('feedbackText');
+    const submitFeedback = document.getElementById('submitFeedback');
+    const cancelFeedback = document.getElementById('cancelFeedback');
+    const toast = document.getElementById('toast');
+    const remedyList = document.getElementById('remedyList');
+
+    // Initialize
+    function init() {
+      renderLanguageDropdown();
+      renderRemedyList();
+      renderSuggestions();
+      updateStats();
+      addGreetingSequence();
+      setupEventListeners();
+    }
+
+    // Render Language Dropdown
+    function renderLanguageDropdown() {
+      LANGUAGES.forEach(lang => {
+        const option = document.createElement('div');
+        option.className = 'lang-option' + (lang.code === currentLanguage ? ' active' : '');
+        option.innerHTML = `<span>${lang.flag}</span><span>${lang.native}</span>`;
+        option.onclick = () => switchLanguage(lang.code);
+        langDropdown.appendChild(option);
+      });
+    }
+
+    // Switch Language with Google Translate
+    async function switchLanguage(langCode) {
+      currentLanguage = langCode;
+      const lang = LANGUAGES.find(l => l.code === langCode);
+      currentLangEl.textContent = lang.native;
+      
+      // Update dropdown active state
+      document.querySelectorAll('.lang-option').forEach((opt, idx) => {
+        opt.classList.toggle('active', LANGUAGES[idx].code === langCode);
+      });
+      
+      langDropdown.classList.remove('show');
+      
+      // Show toast
+      showToast(await translate('Language changed!', langCode));
+      
+      // Update UI text
+      await updateUILanguage(langCode);
+      
+      // Clear and re-add greeting
+      messagesArea.innerHTML = '';
+      addGreetingSequence();
+    }
+
+    // Translate text using Google Translate API (free method)
+    async function translate(text, targetLang) {
+      if (targetLang === 'en') return text;
+      
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+        return data[0][0][0];
+      } catch (error) {
+        console.error('Translation error:', error);
+        return text;
+      }
+    }
+
+    // Update UI Language
+    async function updateUILanguage(langCode) {
+      document.getElementById('headerTitle').textContent = await translate('AyurSutra — Home Remedy Assistant', langCode);
+      document.getElementById('headerSubtitle').textContent = await translate('Natural Ayurvedic Remedies • Safe & Trusted', langCode);
+      document.getElementById('sidebarTitle').textContent = await translate('Quick Remedies', langCode);
+      document.getElementById('sidebarDesc').textContent = await translate('Click to explore common ailments', langCode);
+      document.getElementById('statLabel1').textContent = await translate('Total Remedies', langCode);
+      document.getElementById('statLabel2').textContent = await translate('Queries Today', langCode);
+      document.getElementById('randomBtnText').textContent = await translate('Random', langCode);
+      document.getElementById('sendBtnText').textContent = await translate('Ask', langCode);
+      document.getElementById('feedbackTitle').textContent = await translate('How was the remedy?', langCode);
+      document.getElementById('feedbackSubtitle').textContent = await translate('Your feedback helps us improve', langCode);
+      document.getElementById('skipText').textContent = await translate('Skip', langCode);
+      document.getElementById('submitText').textContent = await translate('Submit Feedback', langCode);
+      
+      userInput.placeholder = await translate('Describe your symptom...', langCode);
+      feedbackText.placeholder = await translate('Share your experience with this remedy (optional)...', langCode);
+      
+      // Update remedy list
+      renderRemedyList();
+      renderSuggestions();
+    }
+
+    // Add Greeting Sequence
+    async function addGreetingSequence() {
+      // First greeting
+      setTimeout(async () => {
+        addBotMessage('greeting', {
+          text: await translate('🙏 Namaste!', currentLanguage),
+          isGreeting: true
+        });
+      }, 300);
+
+      // Second message
+      setTimeout(async () => {
+        addBotMessage('text', {
+          text: await translate('Welcome to AyurSutra Home Remedy Assistant. How are you feeling today?', currentLanguage)
+        });
+      }, 1500);
+
+      // Third message
+      setTimeout(async () => {
+        addBotMessage('text', {
+          text: await translate('I\'m here to help you discover natural Ayurvedic remedies for common ailments. Simply describe your symptom or click on a quick remedy from the sidebar.', currentLanguage)
+        });
+      }, 2800);
+
+      // Final disclaimer
+      setTimeout(async () => {
+        addBotMessage('disclaimer', {
+          text: await translate('Remember: These are general home remedies. For serious conditions, always consult a qualified healthcare professional.', currentLanguage)
+        });
+      }, 4200);
+    }
+
+    // Render Remedy List
+    async function renderRemedyList() {
+      remedyList.innerHTML = '';
+      for (const remedy of REMEDIES) {
+        const card = document.createElement('div');
+        card.className = 'remedy-card';
+        const translatedProblem = await translate(remedy.problem, currentLanguage);
+        const translatedPreview = await translate(remedy.remedies[0], currentLanguage);
+        card.innerHTML = `
+          <div class="remedy-card-title">
+            <span class="remedy-icon">${remedy.icon}</span>
+            <span>${translatedProblem}</span>
+          </div>
+          <div class="remedy-preview">${translatedPreview}</div>
+        `;
+        card.onclick = () => handleQuery(remedy.problem);
+        remedyList.appendChild(card);
+      }
+    }
+
+    // Render Suggestions
+    async function renderSuggestions() {
+      suggestions.innerHTML = '';
+      const quickSuggestions = ['Back Pain', 'Cough & Cold', 'Headache', 'Acidity & Heartburn', 'Insomnia'];
+      for (const suggestion of quickSuggestions) {
+        const chip = document.createElement('div');
+        chip.className = 'suggestion-chip';
+        chip.textContent = await translate(suggestion, currentLanguage);
+        chip.onclick = () => {
+          userInput.value = suggestion;
+          userInput.focus();
+        };
+        suggestions.appendChild(chip);
+      }
+    }
+
+    // Add Bot Message
+    function addBotMessage(type, data) {
+      const message = document.createElement('div');
+      message.className = 'message bot';
+      
+      let content = '';
+      
+      if (type === 'greeting') {
+        content = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content">
+            <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">${data.text}</div>
+            <div class="message-meta">${formatTime(new Date())}</div>
+          </div>
+        `;
+      } else if (type === 'text') {
+        content = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content">
+            <div>${data.text}</div>
+            <div class="message-meta">${formatTime(new Date())}</div>
+          </div>
+        `;
+      } else if (type === 'disclaimer') {
+        content = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content" style="background: #fef3c7; border: 2px solid #fcd34d;">
+            <div style="color: #92400e; font-size: 13px; line-height: 1.6;">
+              <strong>⚠️ ${data.text}</strong>
+            </div>
+          </div>
+        `;
+      } else if (type === 'typing') {
+        content = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content">
+            <div class="typing-indicator">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        `;
+      } else if (type === 'remedy') {
+        const remedy = data.remedy;
+        const remedyItems = remedy.remedies.map(r => `<div class="remedy-item">${r}</div>`).join('');
+        content = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content">
+            <div class="message-header">
+              <span>${remedy.icon} ${remedy.problem}</span>
+            </div>
+            <div>
+              <strong>${data.introText}</strong>
+              <div style="margin-top: 12px;">
+                ${remedyItems}
+              </div>
+              
+              <div class="caution-box">
+                <div class="caution-title">
+                  <span>⚠️</span>
+                  <span>${data.cautionTitle}</span>
+                </div>
+                ${remedy.cautions}
+              </div>
+              
+              <div style="margin-top: 12px; padding: 10px; background: #dcfce7; border-radius: 8px; font-size: 12px; border: 2px solid var(--border);">
+                <strong>🔮 ${data.doshaText}:</strong> ${remedy.dosha}
+              </div>
+            </div>
+            <div class="message-meta">${formatTime(new Date())}</div>
+          </div>
+        `;
+      } else if (type === 'not_found') {
+        content = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content">
+            <div>${data.text}</div>
+            <div class="message-meta">${formatTime(new Date())}</div>
+          </div>
+        `;
+      }
+      
+      message.innerHTML = content;
+      messagesArea.appendChild(message);
+      
+      // Force scroll to bottom
+      setTimeout(() => {
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+      }, 100);
+      
+      return message;
+    }
+
+    // Add User Message
+    function addUserMessage(text) {
+      const message = document.createElement('div');
+      message.className = 'message user';
+      message.innerHTML = `
+        <div class="message-avatar">👤</div>
+        <div class="message-content">
+          <div>${escapeHtml(text)}</div>
+          <div class="message-meta">${formatTime(new Date())}</div>
+        </div>
+      `;
+      messagesArea.appendChild(message);
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    // Find Remedy
+    function findRemedy(query) {
+      const lowerQuery = query.toLowerCase();
+      for (const remedy of REMEDIES) {
+        if (remedy.keywords.some(keyword => lowerQuery.includes(keyword))) {
+          return remedy;
+        }
+      }
+      const words = lowerQuery.split(/\s+/);
+      for (const remedy of REMEDIES) {
+        for (const keyword of remedy.keywords) {
+          if (words.some(w => keyword.includes(w) && w.length > 3)) {
+            return remedy;
+          }
+        }
+      }
+      return null;
+    }
+
+    // Handle Query
+    async function handleQuery(query) {
+      if (!query.trim()) return;
+      
+      addUserMessage(query);
+      const typingMsg = addBotMessage('typing');
+      
+      setTimeout(async () => {
+        typingMsg.remove();
+        const remedy = findRemedy(query);
+        
+        if (remedy) {
+          // Translate remedy content
+          const translatedRemedy = {
+            ...remedy,
+            problem: await translate(remedy.problem, currentLanguage),
+            remedies: await Promise.all(remedy.remedies.map(r => translate(r, currentLanguage))),
+            cautions: await translate(remedy.cautions, currentLanguage)
+          };
+          
+          addBotMessage('remedy', {
+            remedy: translatedRemedy,
+            introText: await translate(`Here are some natural remedies for ${remedy.problem.toLowerCase()}:`, currentLanguage),
+            cautionTitle: await translate('Important Caution', currentLanguage),
+            doshaText: await translate('Dosha Balance', currentLanguage)
+          });
+          
+          saveQuery(query, remedy.problem);
+          updateStats();
+          
+          setTimeout(() => requestFeedback(query, remedy), 8000);
+        } else {
+          const notFoundText = await translate(`I couldn't find a specific remedy for "${query}". Try: Back Pain, Cough, Headache, Acidity, Insomnia`, currentLanguage);
+          addBotMessage('not_found', { text: notFoundText });
+          saveQuery(query, null);
+        }
+      }, 1500);
+      
+      userInput.value = '';
+    }
+
+    // Request Feedback
+    async function requestFeedback(query, remedy) {
+      currentFeedbackContext = { query, remedy: remedy.problem };
+      feedbackModal.classList.add('show');
+      selectedRating = 0;
+      feedbackText.value = '';
+      updateStarDisplay();
+    }
+
+    // Star Rating
+    ratingStars.addEventListener('click', (e) => {
+      if (e.target.classList.contains('star')) {
+        selectedRating = parseInt(e.target.dataset.rating);
+        updateStarDisplay();
+      }
+    });
+
+    function updateStarDisplay() {
+      const stars = ratingStars.querySelectorAll('.star');
+      stars.forEach((star, index) => {
+        if (index < selectedRating) {
+          star.textContent = '★';
+          star.classList.add('active');
+        } else {
+          star.textContent = '☆';
+          star.classList.remove('active');
+        }
+      });
+    }
+
+    // Submit Feedback
+    submitFeedback.addEventListener('click', async () => {
+      if (selectedRating === 0) {
+        showToast(await translate('Please select a rating', currentLanguage), 'warning');
+        return;
+      }
+      
+      const feedback = {
+        ...currentFeedbackContext,
+        rating: selectedRating,
+        comments: feedbackText.value.trim(),
+        language: currentLanguage,
+        timestamp: new Date().toISOString()
+      };
+      
+      const feedbacks = JSON.parse(localStorage.getItem('ayursutra_feedbacks') || '[]');
+      feedbacks.push(feedback);
+      localStorage.setItem('ayursutra_feedbacks', JSON.stringify(feedbacks));
+      
+      feedbackModal.classList.remove('show');
+      showToast(await translate('Thank you for your feedback! 🙏', currentLanguage));
+      
+      setTimeout(async () => {
+        const message = document.createElement('div');
+        message.className = 'message bot';
+        const thankYouText = await translate(`Thank you for rating this remedy ${selectedRating}/5 stars. Your feedback helps us improve!`, currentLanguage);
+        message.innerHTML = `
+          <div class="message-avatar">🌿</div>
+          <div class="message-content" style="background: #d1fae5; border: 2px solid var(--primary);">
+            <div style="color: var(--primary); font-weight: 600;">
+              ✓ ${await translate('Feedback Received', currentLanguage)}
+            </div>
+            <div style="margin-top: 8px; font-size: 13px; color: var(--text-primary);">
+              ${thankYouText}
+            </div>
+          </div>
+        `;
+        messagesArea.appendChild(message);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+      }, 500);
+    });
+
+    // Cancel Feedback
+    cancelFeedback.addEventListener('click', () => {
+      feedbackModal.classList.remove('show');
+    });
+
+    // Show Toast
+    function showToast(message, type = 'success') {
+      document.getElementById('toastMessage').textContent = message;
+      toast.style.background = type === 'warning' ? 'var(--warning)' : 'var(--success)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Save Query
+    function saveQuery(query, matched) {
+      const queries = JSON.parse(localStorage.getItem('ayursutra_queries') || '[]');
+      queries.push({ query, matched, language: currentLanguage, timestamp: new Date().toISOString() });
+      localStorage.setItem('ayursutra_queries', JSON.stringify(queries));
+    }
+
+    // Update Stats
+    function updateStats() {
+      document.getElementById('totalRemedies').textContent = REMEDIES.length;
+      const queries = JSON.parse(localStorage.getItem('ayursutra_queries') || '[]');
+      const today = new Date().toDateString();
+      const todayQueries = queries.filter(q => new Date(q.timestamp).toDateString() === today);
+      document.getElementById('queryCount').textContent = todayQueries.length;
+    }
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+      langBtn.addEventListener('click', () => {
+        langDropdown.classList.toggle('show');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!langBtn.contains(e.target) && !langDropdown.contains(e.target)) {
+          langDropdown.classList.remove('show');
+        }
+      });
+
+      sendBtn.addEventListener('click', () => handleQuery(userInput.value));
+      
+      userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleQuery(userInput.value);
+      });
+
+      randomBtn.addEventListener('click', () => {
+        const randomRemedy = REMEDIES[Math.floor(Math.random() * REMEDIES.length)];
+        userInput.value = randomRemedy.problem;
+        userInput.focus();
+      });
+
+      feedbackModal.addEventListener('click', (e) => {
+        if (e.target === feedbackModal) feedbackModal.classList.remove('show');
+      });
+    }
+
+    // Utility Functions
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString(currentLanguage, { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Initialize
+    window.addEventListener('load', init);
+
+    // Export functions
+  // Export functions
+window.exportData = function () {
+  const data = {
+    queries: JSON.parse(localStorage.getItem('ayursutra_queries') || '[]'),
+    feedbacks: JSON.parse(localStorage.getItem('ayursutra_feedbacks') || '[]'),
+    exportedAt: new Date().toISOString()
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], {
+    type: 'application/json'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ayursutra_data_export.json';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+
+    window.clearData = function() {
+      if (confirm('Are you sure?')) {
+        localStorage.clear();
+        location.reload();
+      }
+    };
+  </script>
+</body>
+</html>

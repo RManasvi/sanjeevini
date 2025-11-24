@@ -16,7 +16,7 @@ app.secret_key = 'your_secret_key'
 # -------------------- GEMINI + RULES --------------------
 
 #GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
-GEMINI_API_KEY = "AIzaSyBKOQUn7L95AjA5YE4S_4ee5CkXEKTBVEE"
+GEMINI_API_KEY = "AIzaSyDA45tOtNxVsvAEWaEKoihPwaegaenrxTk"
 
 genai.configure(api_key=GEMINI_API_KEY)
 
@@ -158,6 +158,31 @@ def register():
     }), 201
 
 # -------------------- DASHBOARD API --------------------
+@app.route('/ai-assistant')
+def ai_assistant():
+    return render_template('dashboards/homerem.html')
+
+
+# @app.route('/doctor')
+# def doctor():
+#     try:
+#         conn = get_db_connection()
+#         cursor = conn.cursor(dictionary=True)
+
+#         cursor.execute("SELECT * FROM patients ORDER BY created_at DESC LIMIT 1")
+#         patient = cursor.fetchone()
+
+#         print("PATIENT FROM DB:", patient)  # 👈 add this
+
+#         cursor.close()
+#         conn.close()
+
+#         return render_template('doctor.html', patient=patient)
+
+#     except Exception as e:
+#         return f"Database Error: {e}"
+
+
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
     if "user" in session:
@@ -224,6 +249,9 @@ def doctor_profile():
         return jsonify({"message": "Doctor not found"}), 404
 
     return jsonify(doctor)
+@app.route('/bot')
+def bot():
+    return render_template('dashboards/bot.html')  # adjust path as per your templates
 
 @app.route('/api/recent-activities', methods=['GET'])
 def recent_activities():
@@ -377,7 +405,7 @@ def chat():
 
     # Gemini fallback
     try:
-        model = genai.GenerativeModel("gemini-1.5-flash")
+        model = genai.GenerativeModel("gemini-2.0-flash")
         response = model.generate_content(user_msg)
         return jsonify({"reply": response.text})
     except Exception as e:

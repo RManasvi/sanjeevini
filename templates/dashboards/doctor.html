@@ -6,7 +6,7 @@
     <title>Doctor Dashboard - Panchsutra Therapy</title>
     <!-- <link rel="stylesheet" href="../static/css/styles.css">
     <link rel="stylesheet" href="../static/css/dashboard.css"> -->
-     <link rel="stylesheet" href="styles.css">
+     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
@@ -51,18 +51,18 @@
                             <span class="nav-text">My Patients</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <!-- <li class="nav-item">
                         <a href="#consultations" class="nav-link" data-section="consultations">
                             <span class="nav-icon">💬</span>
                             <span class="nav-text">Consultations</span>
-                        </a>
-                    </li>
+                        </a>-->
+                    <!-- </li> 
                     <li class="nav-item">
                         <a href="#progress" class="nav-link" data-section="progress">
                             <span class="nav-icon">📈</span>
                             <span class="nav-text">Patient Progress</span>
                         </a>
-                    </li>
+                    </li> -->
                     <li class="nav-item">
                         <a href="#meetings" class="nav-link" data-section="meetings">
                             <span class="nav-icon">🎥</span>
@@ -160,50 +160,142 @@
                                     <p class="patient-name">Priya Patel</p>
                                     <span class="appointment-type">Follow-up Consultation</span>
                                 </div>
-                                <button class="btn-small primary">Join</button>
+                                <!-- <button class="btn-small primary">Join</button> -->
                             </div>
                             <div class="schedule-item">
-                                <div class="schedule-time">10:30 AM</div>
+                                <div class="schedule-time">11 AM</div>
                                 <div class="schedule-content">
                                     <p class="patient-name">Rahul Singh</p>
                                     <span class="appointment-type">Initial Assessment</span>
                                 </div>
-                                <button class="btn-small secondary">Pending</button>
+                                <!-- <button class="btn-small secondary">Pending</button> -->
                             </div>
                             <div class="schedule-item">
                                 <div class="schedule-time">02:00 PM</div>
                                 <div class="schedule-content">
-                                    <p class="patient-name">Anjali Gupta</p>
-                                    <span class="appointment-type">Progress Review</span>
+                                    <!-- <p class="patient-name">Anjali Gupta</p>
+                                    <span class="appointment-type">Progress Review</span> -->
                                 </div>
-                                <button class="btn-small secondary">Scheduled</button>
+                                <!-- <button class="btn-small secondary">Scheduled</button> -->
                             </div>
                         </div>
                     </div>
 
-                    <div class="dashboard-card">
-                        <h3>Recent Patient Queries</h3>
-                        <div class="query-list">
-                            <div class="query-item">
-                                <div class="query-content">
-                                    <p class="query-patient">Priya Patel</p>
-                                    <p class="query-text">Should I continue the herbal medicine during travel?</p>
-                                    <span class="query-time">2 hours ago</span>
-                                </div>
-                                <button class="btn-small primary">Reply</button>
-                            </div>
-                            <div class="query-item">
-                                <div class="query-content">
-                                    <p class="query-patient">Rahul Singh</p>
-                                    <p class="query-text">Experiencing mild headache after yoga session</p>
-                                    <span class="query-time">5 hours ago</span>
-                                </div>
-                                <button class="btn-small primary">Reply</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                   <div class="dashboard-card">
+    <h3>Recent Patient Queries</h3>
+    <div class="query-list">
+        <div class="query-item">
+            <div class="query-content">
+                <p class="query-patient">Priya Patel</p>
+                <p class="query-text">Should I continue the herbal medicine during travel?</p>
+                <span class="query-time">2 hours ago</span>
+            </div>
+            <button class="btn-small primary reply-btn">Reply</button>
+        </div>
+        <div class="query-item">
+            <div class="query-content">
+                <p class="query-patient">Rahul Singh</p>
+                <p class="query-text">Experiencing mild headache after yoga session</p>
+                <span class="query-time">5 hours ago</span>
+            </div>
+            <button class="btn-small primary reply-btn">Reply</button>
+        </div>
+    </div>
+</div>
 
+<!-- Reply Modal (place this once, outside query items) -->
+<div id="replyModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+<h3 id="replyPatientName" style="
+    font-size: 20px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0 0 15px 0;
+    text-align: center;
+    letter-spacing: 0.5px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+">Reply to Patient</h3>
+
+
+        <textarea id="replyText" placeholder="Type your message here..."></textarea>
+        <button id="sendReply" class="btn-small primary">Send</button>
+    </div>
+</div>
+
+<!-- Toast Message -->
+<!-- Toast Message -->
+<div id="toast" style="
+    visibility: hidden;
+    min-width: 200px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 12px;
+    position: fixed;
+    z-index: 1000;
+    left: 50%;
+    bottom: 30px;
+    font-size: 14px;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.5s, bottom 0.5s;
+">Message sent ✅</div>
+
+<script>const modal = document.getElementById("replyModal");
+const closeBtn = modal.querySelector(".close");
+const sendBtn = document.getElementById("sendReply");
+const replyText = document.getElementById("replyText");
+const toast = document.getElementById("toast");
+const replyPatientName = document.getElementById("replyPatientName");
+
+let currentPatient = "";
+
+// Open modal for the clicked patient
+document.querySelectorAll('.reply-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const queryItem = e.target.closest('.query-item');
+        currentPatient = queryItem.querySelector('.query-patient').textContent;
+        replyPatientName.textContent = `Reply to ${currentPatient}`;
+        replyText.value = "";
+        modal.style.display = "flex";
+    });
+});
+
+// Close modal
+closeBtn.onclick = () => modal.style.display = "none";
+window.onclick = e => { if(e.target == modal) modal.style.display = "none"; }
+
+// Send reply
+sendBtn.addEventListener('click', () => {
+    const message = replyText.value.trim();
+    if(message) {
+        console.log(`Message sent to ${currentPatient}:`, message);
+        modal.style.display = "none";
+        showToast("Message sent ✅");
+    } else {
+        alert("Please type a message before sending.");
+    }
+});
+
+// Toast function
+function showToast(msg) {
+    toast.textContent = msg;
+    toast.style.visibility = "visible";
+    toast.style.opacity = "1";
+    toast.style.bottom = "50px"; // float up a bit
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.bottom = "30px"; // move back down
+        setTimeout(() => {
+            toast.style.visibility = "hidden";
+        }, 500);
+    }, 2000); // visible for 2 seconds
+}
+
+</script>
                 <div class="dashboard-card">
                     <h3>Patient Progress Overview</h3>
                     <div class="progress-overview">
@@ -241,8 +333,75 @@
                             <option value="today">Today</option>
                             <option value="week">This Week</option>
                             <option value="month">This Month</option>
-                        </select>
-                        <button class="btn primary" id="scheduleAppointmentBtn">Schedule New</button>
+                        </select><!-- Button to open the form -->
+<button class="btn primary" id="scheduleAppointmentBtn">Feedback Consultation</button>
+
+<!-- Popup Form -->
+<div id="feedbackPopup" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+     background: rgba(0,0,0,0.5); justify-content:center; align-items:center;">
+  <div style="background:white; padding:20px; border-radius:10px; width:300px; position:relative;">
+    <h3 style="text-align:center;">Patient Feedback</h3>
+    
+    <label>Name:</label>
+    <input type="text" id="patientName" style="width:100%; padding:5px; margin-bottom:10px;">
+    
+    <label>Age:</label>
+    <input type="number" id="patientAge" style="width:100%; padding:5px; margin-bottom:10px;">
+    
+    <label>Therapy Today:</label>
+    <input type="text" id="therapyToday" style="width:100%; padding:5px; margin-bottom:10px;">
+    
+    <label>Progress %:</label>
+    <input type="number" id="progressPercent" style="width:100%; padding:5px; margin-bottom:10px;">
+    
+    <button id="submitFeedback" style="width:100%; padding:10px; background:#4CAF50; color:white; border:none; border-radius:5px;">Submit</button>
+    
+    <!-- Close button -->
+    <span id="closePopup" style="position:absolute; top:5px; right:10px; cursor:pointer; font-weight:bold;">&times;</span>
+  </div>
+</div>
+
+<!-- Message Popup -->
+<div id="messagePopup" style="display:none; position:fixed; top:20px; right:20px; 
+     background:#4CAF50; color:white; padding:10px 20px; border-radius:5px;">
+  Progress of the patient updated!
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+  const openBtn = document.getElementById('scheduleAppointmentBtn');
+  const popup = document.getElementById('feedbackPopup');
+  const closeBtn = document.getElementById('closePopup');
+  const submitBtn = document.getElementById('submitFeedback');
+  const message = document.getElementById('messagePopup');
+
+  openBtn.onclick = () => popup.style.display = 'flex';
+  closeBtn.onclick = () => popup.style.display = 'none';
+
+  submitBtn.onclick = () => {
+    const name = document.getElementById('patientName').value;
+    const age = document.getElementById('patientAge').value;
+    const therapy = document.getElementById('therapyToday').value;
+    const progress = document.getElementById('progressPercent').value;
+
+    if(name && age && therapy && progress) {
+      popup.style.display = 'none';
+      message.style.display = 'block';
+      setTimeout(() => message.style.display = 'none', 3000);
+
+      document.getElementById('patientName').value = '';
+      document.getElementById('patientAge').value = '';
+      document.getElementById('therapyToday').value = '';
+      document.getElementById('progressPercent').value = '';
+    } else {
+      alert('Please fill all fields!');
+    }
+  }
+});
+
+</script>
+
+                      
                     </div>
                 </div>
                 
@@ -250,13 +409,13 @@
                     <div class="appointment-card">
                         <div class="appointment-header">
                             <div class="appointment-time">
-                                <span class="time">09:00 AM</span>
+                                <span class="time">11 AM</span>
                                 <span class="date">Today</span>
                             </div>
                             <span class="appointment-status confirmed">Confirmed</span>
                         </div>
                         <div class="appointment-patient">
-                            <img src="/placeholder.svg?height=50&width=50" alt="Patient">
+                            <!-- <img src="/placeholder.svg?height=50&width=50" alt="Patient"> -->
                             <div class="patient-info">
                                 <h4>Priya Patel</h4>
                                 <p>Age: 32 | Treatment: Stress Relief</p>
@@ -264,33 +423,33 @@
                             </div>
                         </div>
                         <div class="appointment-actions">
-                            <button class="btn-small primary">Start Consultation</button>
-                            <button class="btn-small secondary">Reschedule</button>
-                            <button class="btn-small danger">Cancel</button>
+                            <!-- <button class="btn-small primary">Start Consultation</button>
+                            <button class="btn-small secondary">Reschedule</button> -->
+                            <!-- <button class="btn-small danger">Cancel</button> -->
                         </div>
                     </div>
 
                     <div class="appointment-card">
                         <div class="appointment-header">
                             <div class="appointment-time">
-                                <span class="time">10:30 AM</span>
+                                <span class="time">1:30 PM</span>
                                 <span class="date">Today</span>
                             </div>
                             <span class="appointment-status pending">Pending</span>
                         </div>
                         <div class="appointment-patient">
-                            <img src="/placeholder.svg?height=50&width=50" alt="Patient">
+                            <!-- <img src="/placeholder.svg?height=50&width=50" alt="Patient"> -->
                             <div class="patient-info">
                                 <h4>Rahul Singh</h4>
                                 <p>Age: 45 | Treatment: Panchakarma</p>
                                 <p>Phone: +91 87654 32109</p>
                             </div>
                         </div>
-                        <div class="appointment-actions">
+                        <!-- <div class="appointment-actions">
                             <button class="btn-small primary">Confirm</button>
                             <button class="btn-small secondary">Reschedule</button>
                             <button class="btn-small danger">Cancel</button>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </section>
@@ -313,7 +472,7 @@
                 <div class="patients-grid">
                     <div class="patient-card">
                         <div class="patient-header">
-                            <img src="/placeholder.svg?height=60&width=60" alt="Patient" class="patient-avatar">
+                           
                             <div class="patient-basic">
                                 <h4>Priya Patel</h4>
                                 <p>Age: 32 | Female</p>
@@ -349,7 +508,7 @@
 
                     <div class="patient-card">
                         <div class="patient-header">
-                            <img src="/placeholder.svg?height=60&width=60" alt="Patient" class="patient-avatar">
+                            <!-- <img src="/placeholder.svg?height=60&width=60" alt="Patient" class="patient-avatar"> -->
                             <div class="patient-basic">
                                 <h4>Rahul Singh</h4>
                                 <p>Age: 45 | Male</p>
@@ -461,11 +620,11 @@
 </section>
 
     <!-- Consultations Section -->
-<section id="consultations" style="padding:30px; background:#f9f9fb; font-family:Arial, sans-serif; border-radius:12px; max-width:900px; margin:30px auto; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+<!-- <section id="consultations" style="padding:30px; background:#f9f9fb; font-family:Arial, sans-serif; border-radius:12px; max-width:900px; margin:30px auto; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
   <h2 style="text-align:center; margin-bottom:20px;">Book a Consultation</h2>
 
-  <!-- SheetDB Form Embed -->
-  <script src="https://sheetdb.io/s/f/yo5xwaxcy4zz2.js"></script>
+   SheetDB Form Embed -->
+  <!-- <script src="https://sheetdb.io/s/f/yo5xwaxcy4zz2.js"></script> -->
 </section>
 <script>
     let isMuted = false;
@@ -499,91 +658,38 @@
     document.getElementById("startMeetingBtn").addEventListener("click", () => {
         alert("Starting a new meeting...");
     });
-</script>
+</script> -->
 
 
-            <!-- Patient Progress Section -->
-            <section id="progress" class="content-section">
-                <div class="section-header">
-                    <h2>Patient Progress Tracking</h2>
-                    <select class="filter-select">
-                        <option value="all">All Patients</option>
-                        <option value="excellent">Excellent Progress</option>
-                        <option value="good">Good Progress</option>
-                        <option value="attention">Needs Attention</option>
-                    </select>
-                </div>
-                
-                <div class="progress-cards">
-                    <div class="progress-card">
-                        <div class="progress-header">
-                            <div class="patient-info">
-                                <img src="/placeholder.svg?height=50&width=50" alt="Patient">
-                                <div>
-                                    <h4>Priya Patel</h4>
-                                    <p>Stress Relief Therapy</p>
-                                </div>
-                            </div>
-                            <span class="progress-status excellent">Excellent</span>
-                        </div>
-                        <div class="progress-metrics">
-                            <div class="metric">
-                                <span class="metric-label">Overall Progress</span>
-                                <div class="metric-bar">
-                                    <div class="metric-fill" style="width: 85%"></div>
-                                </div>
-                                <span class="metric-value">85%</span>
-                            </div>
-                            <div class="metric">
-                                <span class="metric-label">Treatment Adherence</span>
-                                <div class="metric-bar">
-                                    <div class="metric-fill" style="width: 92%"></div>
-                                </div>
-                                <span class="metric-value">92%</span>
-                            </div>
-                        </div>
-                        <div class="progress-actions">
-                            <button class="btn-small primary">View Details</button>
-                            <button class="btn-small secondary">Add Note</button>
-                        </div>
-                    </div>
-
-                    <div class="progress-card">
-                        <div class="progress-header">
-                            <div class="patient-info">
-                                <img src="/placeholder.svg?height=50&width=50" alt="Patient">
-                                <div>
-                                    <h4>Rahul Singh</h4>
-                                    <p>Panchakarma Treatment</p>
-                                </div>
-                            </div>
-                            <span class="progress-status good">Good</span>
-                        </div>
-                        <div class="progress-metrics">
-                            <div class="metric">
-                                <span class="metric-label">Overall Progress</span>
-                                <div class="metric-bar">
-                                    <div class="metric-fill" style="width: 68%"></div>
-                                </div>
-                                <span class="metric-value">68%</span>
-                            </div>
-                            <div class="metric">
-                                <span class="metric-label">Treatment Adherence</span>
-                                <div class="metric-bar">
-                                    <div class="metric-fill" style="width: 78%"></div>
-                                </div>
-                                <span class="metric-value">78%</span>
-                            </div>
-                        </div>
-                        <div class="progress-actions">
-                            <button class="btn-small primary">View Details</button>
-                            <button class="btn-small secondary">Add Note</button>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Profile Section -->
+        <!-- <section id="progress" class="content-section" style="display:block; padding:20px; background:#f0f0f0;">
+  <div class="section-header">
+    <h2>Patient Progress Tracking</h2>
+  </div>
+  <div class="progress-cards">
+    <div class="progress-card" style="border:1px solid #ccc; padding:10px; margin:10px 0;">
+      <div class="progress-header">
+        <div class="patient-info">
+          <img src="https://via.placeholder.com/50" alt="Patient">
+          <div>
+            <h4>Priya Patel</h4>
+            <p>Stress Relief Therapy</p>
+          </div>
+        </div>
+        <span class="progress-status excellent">Excellent</span>
+      </div>
+      <div class="progress-metrics">
+        <div class="metric">
+          <span class="metric-label">Overall Progress</span>
+          <div class="metric-bar" style="background:#ddd; height:10px; width:100%;">
+            <div class="metric-fill" style="background:green; width:85%; height:100%;"></div>
+          </div>
+          <span class="metric-value">85%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> -->
+    <!-- Profile Section -->
           <!-- Profile Section -->
 <section id="profile" class="content-section" style="padding: 2rem;">
   <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">

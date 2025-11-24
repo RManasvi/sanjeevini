@@ -11,8 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 </head>
-<body>
-    <div class="dashboard-container">
+<body>    <div class="dashboard-container">
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
@@ -67,12 +66,27 @@
                             <span class="nav-text">E-Library</span>
                         </a>
                     </li>
-                    <!-- <li class="nav-item">
-                        <a href="#ai-assistant" class="nav-link" data-section="ai-assistant">
-                            <span class="nav-icon">🤖</span>
-                            <span class="nav-text">AI Assistant</span>
-                        </a>
-                    </li> -->
+                 <li style="list-style: none; margin: 0; padding: 0;">
+    <a href="{{ url_for('ai_assistant') }}"
+       style="
+           display: flex;
+           align-items: center;
+           padding: 10px 15px;
+           text-decoration: none;
+           color: #007bff;
+           font-size: 16px;
+           font-weight: 500;
+           border-radius: 6px;
+           transition: background 0.2s ease;
+       "
+       onmouseover="this.style.background='#e8f6f8'"
+       onmouseout="this.style.background='transparent'">
+       
+        <span style="font-size: 20px; margin-right: 8px;">🤖</span>
+        <span>AI Assistant</span>
+    </a>
+</li>
+
                     <li class="nav-item">
                         <a href="#feedback" class="nav-link" data-section="feedback">
                             <span class="nav-icon">⭐</span>
@@ -122,10 +136,29 @@
     <span id="closeModal" 
           style="position:absolute; top:10px; right:15px; cursor:pointer; font-size:20px; font-weight:bold;">&times;</span>
     
-    <!-- SheetDB Form Embed -->
+    <!-- SheetDB Form Embed
     <div id="formContainer">
       <script src="https://sheetdb.io/s/f/a9h0ejvb8uhon.js"></script>
-    </div>
+    </div> -->
+
+    <!-- <div id="formContainer" style="text-align:center; margin-top:20px;">
+  <a href="bot.html" 
+     style="display:inline-block; padding:12px 20px; background:#00796B; color:#fff; 
+            text-decoration:none; border-radius:8px; font-weight:bold;">
+    👉 Go to Appointment Bot
+  </a>
+</div> -->
+
+<!-- Button to open chatbot -->
+<div id="formContainer" style="text-align:center; margin-top:20px;">
+  <a href="{{ url_for('bot') }}" 
+     style="display:inline-block; padding:12px 20px; background:#00796B; color:#fff; 
+            text-decoration:none; border-radius:8px; font-weight:bold;">
+    👉 Go to Appointment Bot
+  </a>
+</div>
+
+
   </div>
 </div>
 
@@ -189,7 +222,7 @@
                             <div class="appointment-item">
                                 <div class="appointment-date">
                                     <span class="date">22</span>
-                                    <span class="month">Jan</span>
+                                    <span class="month">NOV</span>
                                 </div>
                                 <div class="appointment-details">
                                     <h4>Follow-up Session</h4>
@@ -201,7 +234,7 @@
                             <div class="appointment-item">
                                 <div class="appointment-date">
                                     <span class="date">25</span>
-                                    <span class="month">Jan</span>
+                                    <span class="month">NOV</span>
                                 </div>
                                 <div class="appointment-details">
                                     <h4>Progress Review</h4>
@@ -277,110 +310,191 @@
                     </div>
                 </div>
             </section>
+<section id="appointments" class="content-section">
+    <div class="section-header">
+        <h2>My Appointments</h2>
+        <button id="addAppointmentBtn" class="btn-small primary" style="margin-left:10px;">
+            Update Appointment
+        </button>
+    </div>
 
-            <!-- Appointments Section -->
-            <section id="appointments" class="content-section">
-                <div class="section-header">
-                    <h2>My Appointments</h2>
-                    <button class="btn primary" id="newAppointmentBtn">Book New Appointment</button>
+    <div class="appointments-tabs">
+        <button class="tab-btn active" data-tab="upcoming">Upcoming</button>
+        <button class="tab-btn" data-tab="past">Past</button>
+        <!-- <button class="tab-btn" data-tab="cancelled">Cancelled</button>
+    --> </div>
+
+    <div class="tab-content active" id="upcoming">
+        <div class="appointments-list" id="appointmentsList">
+            <!-- Hardcoded appointments -->
+            <div class="appointment-card">
+                <div class="appointment-header">
+                    <div class="appointment-date-time">
+                        <span class="date">Nov 22, 2025</span>
+                        <span class="time">10:00 AM - 11:00 AM</span>
+                    </div>
+                    <span class="appointment-status confirmed">Confirmed</span>
+                </div>
+                <div class="appointment-body">
+                    <div class="doctor-info">
+                        <div>
+                            <h4>Dr. Rajesh Sharma</h4>
+                            <p>Ayurveda Specialist</p>
+                        </div>
+                    </div>
+                    <div class="appointment-type">
+                        <span class="type-badge">Follow-up Session</span>
+                        <p>Stress Relief Therapy Progress Review</p>
+                    </div>
                 </div>
                 
-                <div class="appointments-tabs">
-                    <button class="tab-btn active" data-tab="upcoming">Upcoming</button>
-                    <button class="tab-btn" data-tab="past">Past</button>
-                    <button class="tab-btn" data-tab="cancelled">Cancelled</button>
+            </div>
+        </div>
+    </div>
+
+
+      <div class="tab-content" id="past">
+        <div class="appointments-list" id="pastAppointmentsList">
+            <!-- Past appointments will be shown here -->
+        </div>
+    </div>
+</section>
+<script>
+    
+document.addEventListener("DOMContentLoaded", function() {
+    const pastTabBtn = document.querySelector('.tab-btn[data-tab="past"]');
+    const pastList = document.getElementById("pastAppointmentsList");
+
+    // Example past appointment data
+    const lastAppointment = {
+        date: "20th Sept 2025",
+        time: "10:00 AM - 11:00 AM",
+        doctor: "Dr. Sharma",
+        specialty: "Ayurveda Specialist",
+        type: "Follow-up Session",
+        notes: "Your progress was 70%",
+        status: "Completed"
+    };
+
+    pastTabBtn.addEventListener("click", function() {
+        // Show the Past tab content
+        document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+        document.getElementById("past").classList.add("active");
+
+        // Clear previous content
+        pastList.innerHTML = "";
+
+        // Create a past appointment card
+        const card = document.createElement("div");
+        card.classList.add("appointment-card");
+        card.innerHTML = `
+            <div class="appointment-header">
+                <div class="appointment-date-time">
+                    <span class="date">${lastAppointment.date}</span>
+                    <span class="time">${lastAppointment.time}</span>
                 </div>
-
-                <div class="tab-content active" id="upcoming">
-                    <div class="appointments-list">
-                        <div class="appointment-card">
-                            <div class="appointment-header">
-                                <div class="appointment-date-time">
-                                    <span class="date">Jan 22, 2024</span>
-                                    <span class="time">10:00 AM - 11:00 AM</span>
-                                </div>
-                                <span class="appointment-status confirmed">Confirmed</span>
-                            </div>
-                            <div class="appointment-body">
-                                <div class="doctor-info">
-                                    <!-- <img src="/placeholder.svg?height=50&width=50" alt="Doctor"> -->
-                                    <div>
-                                        <h4>Dr. Rajesh Sharma</h4>
-                                        <p>Ayurveda Specialist</p>
-                                    </div>
-                                </div>
-                                <div class="appointment-type">
-                                    <span class="type-badge">Follow-up Session</span>
-                                    <p>Stress Relief Therapy Progress Review</p>
-                                </div>
-                            </div>
-                            <div class="appointment-actions">
-                                <button class="btn-small primary">Join Video Call</button>
-                                <button class="btn-small secondary">Reschedule</button>
-                                <button class="btn-small danger">Cancel</button>
-                            </div>
-                        </div>
-
-                        <div class="appointment-card">
-                            <div class="appointment-header">
-                                <div class="appointment-date-time">
-                                    <span class="date">Jan 25, 2024</span>
-                                    <span class="time">02:30 PM - 03:30 PM</span>
-                                </div>
-                                <span class="appointment-status scheduled">Scheduled</span>
-                            </div>
-                            <div class="appointment-body">
-                                <div class="doctor-info">
-                                    <!-- <img src="/placeholder.svg?height=50&width=50" alt="Doctor"> -->
-                                    <div>
-                                        <h4>Dr. Rajesh Sharma</h4>
-                                        <p>Ayurveda Specialist</p>
-                                    </div>
-                                </div>
-                                <div class="appointment-type">
-                                    <span class="type-badge">Progress Review</span>
-                                    <p>Monthly Progress Assessment</p>
-                                </div>
-                            </div>
-                            <div class="appointment-actions">
-                                <button class="btn-small secondary">Reschedule</button>
-                                <button class="btn-small danger">Cancel</button>
-                            </div>
-                        </div>
+                <span class="appointment-status ${lastAppointment.status.toLowerCase()}">${lastAppointment.status}</span>
+            </div>
+            <div class="appointment-body">
+                <div class="doctor-info">
+                    <div>
+                        <h4>${lastAppointment.doctor}</h4>
+                        <p>${lastAppointment.specialty}</p>
                     </div>
                 </div>
+                <div class="appointment-type">
+                    <span class="type-badge">${lastAppointment.type}</span>
+                    <p>${lastAppointment.notes}</p>
+                </div>
+            </div>
+        `;
+        pastList.appendChild(card);
+    });
 
-                <div class="tab-content" id="past">
-                    <div class="appointments-list">
-                        <div class="appointment-card completed">
-                            <div class="appointment-header">
-                                <div class="appointment-date-time">
-                                    <span class="date">Jan 15, 2024</span>
-                                    <span class="time">10:00 AM - 11:00 AM</span>
-                                </div>
-                                <span class="appointment-status completed">Completed</span>
-                            </div>
-                            <div class="appointment-body">
-                                <div class="doctor-info">
-                                    <!-- <img src="/placeholder.svg?height=50&width=50" alt="Doctor"> -->
-                                    <div>
-                                        <h4>Dr. Rajesh Sharma</h4>
-                                        <p>Ayurveda Specialist</p>
-                                    </div>
-                                </div>
-                                <div class="appointment-type">
-                                    <span class="type-badge">Initial Consultation</span>
-                                    <p>Treatment Plan Discussion</p>
-                                </div>
-                            </div>
-                            <div class="appointment-actions">
-                                <button class="btn-small primary">View Summary</button>
-                                <button class="btn-small secondary">Book Follow-up</button>
-                            </div>
-                        </div>
+    // Tab switching for other tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+            document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+        });
+    });
+});
+document.addEventListener("DOMContentLoaded", function() {
+    const addBtn = document.getElementById("addAppointmentBtn");
+    const list = document.getElementById("appointmentsList");
+
+    addBtn.addEventListener("click", function() {
+        const newAppointment = {
+            date: "Nov 25, 2025",
+            time: "11:00 AM - 12:00 PM",
+            status: "Confirmed",
+            doctor: "Dr. Mehta",
+            specialty: "Ayurveda Specialist",
+            type: "Follow-up Session",
+            notes: "Stress Relief Therapy Progress Review"
+        };
+
+        // Create a new appointment card
+        const card = document.createElement("div");
+        card.classList.add("appointment-card");
+        card.innerHTML = `
+            <div class="appointment-header">
+                <div class="appointment-date-time">
+                    <span class="date">${newAppointment.date}</span>
+                    <span class="time">${newAppointment.time}</span>
+                </div>
+                <span class="appointment-status ${newAppointment.status.toLowerCase()}">${newAppointment.status}</span>
+            </div>
+            <div class="appointment-body">
+                <div class="doctor-info">
+                    <div>
+                        <h4>${newAppointment.doctor}</h4>
+                        <p>${newAppointment.specialty}</p>
                     </div>
                 </div>
-            </section>
+                <div class="appointment-type">
+                    <span class="type-badge">${newAppointment.type}</span>
+                    <p>${newAppointment.notes}</p>
+                </div>
+            </div>
+            <div class="appointment-actions">
+                <button class="btn-small primary">Join Video Call</button>
+                <button class="btn-small secondary">Reschedule</button>
+                <button class="btn-small danger cancel-btn">Cancel</button>
+            </div>
+        `;
+
+        list.appendChild(card);
+
+        // Optional: add to localStorage if you want persistence
+        let storedAppointments = JSON.parse(localStorage.getItem("appointments")) || [];
+        storedAppointments.push(newAppointment);
+        localStorage.setItem("appointments", JSON.stringify(storedAppointments));
+
+        alert(`Okay, new appointment scheduled with ${newAppointment.doctor} on ${newAppointment.date} at ${newAppointment.time}.`);
+    });
+
+    // Handle cancel button for dynamically added appointments
+    list.addEventListener("click", function(e) {
+        if (e.target.classList.contains("cancel-btn")) {
+            const card = e.target.closest(".appointment-card");
+            const date = card.querySelector(".date").textContent;
+
+            // Remove from localStorage
+            let storedAppointments = JSON.parse(localStorage.getItem("appointments")) || [];
+            storedAppointments = storedAppointments.filter(app => app.date !== date);
+            localStorage.setItem("appointments", JSON.stringify(storedAppointments));
+
+            // Remove from UI
+            card.remove();
+        }
+    });
+});
+</script>
+
 
             <!-- Progress Section -->
       <section id="progress" class="content-section">

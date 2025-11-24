@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AyurSutra Bot</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; }
+    #chatbox { width: 400px; margin: 50px auto; background: #fff; border-radius: 10px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);}
+    .message { margin: 10px 0; }
+    .bot { color: #00796B; font-weight: bold; }
+    .user { color: #333; text-align: right; }
+    #inputBox { display: flex; margin-top: 10px; }
+    #userInput { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 5px; }
+    #sendBtn { margin-left: 5px; padding: 8px 12px; background:#00796B; color:#fff; border:none; border-radius:5px; cursor:pointer;}
+  </style>
+</head>
+<body>
+
+<div id="chatbox">
+  <div id="messages"></div>
+  <div id="inputBox">
+    <input id="userInput" type="text" placeholder="Type your message..." />
+    <button id="sendBtn">Send</button>
+  </div>
+</div>
+
+<script>
+let step = 0;
+let username = "";
+let lastAppointment = {
+  date: "20th Sept 2025",
+  doctor: "Dr. Sharma",
+  progress: "70%"
+};
+let newAppointment = {
+  doctor: "Dr. Mehta",
+  date: "25th Nov 2025",
+  time: "11:00 AM"
+};
+
+function addMessage(sender, text) {
+  let msgDiv = document.createElement("div");
+  msgDiv.classList.add("message", sender);
+  msgDiv.textContent = text;
+  document.getElementById("messages").appendChild(msgDiv);
+  document.getElementById("messages").scrollTop = document.getElementById("messages").scrollHeight;
+}
+
+// Initial Bot Message
+addMessage("bot", "Hi, I’m your bot 🤖. I can help you with appointment booking, history, and progress. Please tell your name.");
+
+// Handle Input
+document.getElementById("sendBtn").addEventListener("click", handleInput);
+document.getElementById("userInput").addEventListener("keypress", function(e){
+  if(e.key === "Enter") handleInput();
+});
+
+function handleInput() {
+  let input = document.getElementById("userInput").value.trim();
+  if(input === "") return;
+  addMessage("user", input);
+  document.getElementById("userInput").value = "";
+
+  // Chat Logic
+  if(step === 0) {
+    username = input;
+    addMessage("bot", `Hi ${username}, your last appointment was on ${lastAppointment.date} with ${lastAppointment.doctor}, and your progress was ${lastAppointment.progress}.`);
+    step = 1;
+  }
+  else if(step === 1 && input.toLowerCase().includes("book")) {
+    addMessage("bot", `Okay, new appointment scheduled with ${newAppointment.doctor} on ${newAppointment.date} at ${newAppointment.time} according to your progress. Please type "ok" to confirm.`);
+    step = 2;
+  }
+  else if(step === 2 && input.toLowerCase() === "ok") {
+  addMessage("bot", "✅ Appointment scheduled successfully!");
+
+  // Save to localStorage
+  let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+  appointments.push(newAppointment);
+  localStorage.setItem("appointments", JSON.stringify(appointments));
+
+  step = 3;
+}
+
+  else {
+    addMessage("bot", "Sorry, I didn’t understand. Try saying 'I want to book new appointment'.");
+  }
+}
+</script>
+
+</body>
+</html>
