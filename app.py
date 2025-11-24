@@ -16,7 +16,11 @@ app.secret_key = 'your_secret_key'
 # -------------------- GEMINI + RULES --------------------
 
 #GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
+<<<<<<< HEAD
 GEMINI_API_KEY = "AIzaSyDA45tOtNxVsvAEWaEKoihPwaegaenrxTk"
+=======
+GEMINI_API_KEY = your_new_api_key_here
+>>>>>>> 414349c3b86119736b091778e752400e0bf0b63b
 
 genai.configure(api_key=GEMINI_API_KEY)
 
