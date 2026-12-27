@@ -8,19 +8,17 @@ from flask_cors import CORS
 import google.generativeai as genai
 import json
 import os
+from dotenv import load_dotenv
+load_dotenv()
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)  # Allow frontend (if on another port) to access backend
-app.secret_key = 'your_secret_key'
+app.secret_key = os.environ["FLASK_SECRET_KEY"]
 
 # -------------------- GEMINI + RULES --------------------
 
 #GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "YOUR_GEMINI_API_KEY")
-<<<<<<< HEAD
-GEMINI_API_KEY = ""
-=======
-GEMINI_API_KEY = your_new_api_key_here
->>>>>>> 
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 
 genai.configure(api_key=GEMINI_API_KEY)
 
@@ -34,8 +32,8 @@ except FileNotFoundError:
 # -------------------- DATABASE CONNECTION --------------------
 mydb = mysql.connector.connect(
     host="localhost",
-    user="Manasvi",        # your MySQL username
-    password="***REDACTED***",    # your MySQL password
+    user=os.environ["DB_USER"],        # your MySQL username
+    password=os.environ["DB_PASSWORD"],    # your MySQL password
     database="ayursetu"    # your DB name
 )
 
@@ -374,8 +372,8 @@ import mysql.connector
 def get_db_connection():
     return mysql.connector.connect(
         host="localhost",
-        user="Manasvi",        # your MySQL username
-        password="***REDACTED***",    # your MySQL password
+        user=os.environ["DB_USER"],        # your MySQL username
+        password=os.environ["DB_PASSWORD"],    # your MySQL password
         database="ayursetu"    # your DB name
     )
 
