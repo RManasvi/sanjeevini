@@ -13,6 +13,7 @@ load_dotenv()
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)  # Allow frontend (if on another port) to access backend
+# Set a unique, strong FLASK_SECRET_KEY in your local environment.
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 
 # -------------------- GEMINI + RULES --------------------
@@ -32,6 +33,7 @@ except FileNotFoundError:
 # -------------------- DATABASE CONNECTION --------------------
 mydb = mysql.connector.connect(
     host="localhost",
+    # Configure DB_USER and DB_PASSWORD in your local environment.
     user=os.environ["DB_USER"],        # your MySQL username
     password=os.environ["DB_PASSWORD"],    # your MySQL password
     database="ayursetu"    # your DB name
@@ -372,6 +374,7 @@ import mysql.connector
 def get_db_connection():
     return mysql.connector.connect(
         host="localhost",
+        # Configure DB_USER and DB_PASSWORD in your local environment.
         user=os.environ["DB_USER"],        # your MySQL username
         password=os.environ["DB_PASSWORD"],    # your MySQL password
         database="ayursetu"    # your DB name
